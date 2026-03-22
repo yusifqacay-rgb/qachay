@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>THE HERALD — World News</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root{--ink:#0f0e0c;--paper:#f5f0e8;--cream:#ede7d9;--accent:#c0392b;--accent2:#1a4a7a;--gold:#b8860b;--muted:#7a7368;--rule:#c8bfb0;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{font-size:16px;}
+  body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-weight:300;line-height:1.6;overflow-x:hidden;}
+
+  .lang-bar{background:#1a1a1a;display:flex;justify-content:flex-end;align-items:center;padding:5px 2.5rem;gap:4px;}
+  .lang-btn{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;border:1px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.45);padding:4px 12px;cursor:pointer;transition:all 0.2s;}
+  .lang-btn:hover{background:rgba(255,255,255,0.1);color:#fff;}
+  .lang-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+  .ticker-wrap{background:var(--ink);color:var(--paper);padding:7px 0;overflow:hidden;white-space:nowrap;font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.05em;}
+  .ticker-inner{display:inline-block;animation:ticker 40s linear infinite;}
+  .ticker-inner span{margin-right:3rem;}
+  .ticker-inner span::before{content:"▸ ";color:var(--accent);}
+  @keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+  .masthead{border-bottom:3px double var(--rule);padding:18px 0 0;text-align:center;}
+  .masthead-meta{font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;padding:0 2.5rem 8px;border-bottom:1px solid var(--rule);margin-bottom:12px;}
+  .masthead-name{font-family:'Playfair Display',serif;font-size:clamp(3rem,8vw,6.5rem);font-weight:900;letter-spacing:-0.02em;line-height:1;color:var(--ink);text-transform:uppercase;margin-bottom:4px;}
+  .masthead-tagline{font-family:'Source Serif 4',serif;font-style:italic;font-size:0.9rem;color:var(--muted);letter-spacing:0.06em;margin-bottom:14px;}
+  .nav-strip{display:flex;justify-content:center;border-top:1px solid var(--rule);}
+  .nav-strip a{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:9px 18px;border-right:1px solid var(--rule);transition:background 0.2s,color 0.2s;cursor:pointer;}
+  .nav-strip a:first-child{border-left:1px solid var(--rule);}
+  .nav-strip a:hover{background:var(--ink);color:var(--paper);}
+  .nav-strip a.active{background:var(--accent);color:#fff;}
+
+  .container{max-width:1280px;margin:0 auto;padding:0 2.5rem;}
+  .section-label{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:#fff;background:var(--accent);display:inline-block;padding:3px 10px;margin-bottom:10px;}
+  .section-label.blue{background:var(--accent2);}
+  .section-rule{border:none;border-top:2px solid var(--ink);margin:28px 0 22px;}
+
+  .hero{display:grid;grid-template-columns:1.6fr 1fr;border-bottom:2px solid var(--ink);margin-top:24px;}
+  .hero-main{padding:0 2.5rem 2rem 0;border-right:1px solid var(--rule);}
+  .hero-img-ph{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1a2a3a 0%,#2c4a6a 40%,#0f1e2e 100%);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;position:relative;overflow:hidden;}
+  .hero-img-ph::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,0.02) 4px,rgba(255,255,255,0.02) 8px);}
+  .hero-img-ph svg{width:80px;opacity:0.3;}
+  .hero-kicker{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+  .hero-kicker::before{content:'';display:inline-block;width:24px;height:2px;background:var(--accent);}
+  .hero-headline{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;line-height:1.15;margin-bottom:14px;cursor:pointer;transition:color 0.2s;}
+  .hero-headline:hover{color:var(--accent);}
+  .hero-deck{font-size:1.05rem;font-weight:300;color:#3a3530;line-height:1.65;margin-bottom:14px;}
+  .byline{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;color:var(--muted);display:flex;align-items:center;gap:14px;}
+  .byline .author{color:var(--ink);font-weight:500;}
+  .hero-sidebar{padding:0 0 2rem 2.5rem;}
+  .sidebar-story{padding:16px 0;border-bottom:1px solid var(--rule);cursor:pointer;transition:opacity 0.2s;}
+  .sidebar-story:last-child{border-bottom:none;}
+  .sidebar-story:hover{opacity:0.75;}
+  .sidebar-story .num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--rule);line-height:1;margin-bottom:2px;}
+  .sidebar-story .kicker{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent2);margin-bottom:4px;}
+  .sidebar-story h3{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;line-height:1.3;margin-bottom:4px;}
+  .sidebar-story p{font-size:0.82rem;color:var(--muted);line-height:1.5;}
+
+  .cat-section{padding:24px 0;}
+  .cat-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;}
+  .cat-title{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;}
+  .cat-more{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule);cursor:pointer;transition:color 0.2s;}
+  .cat-more:hover{color:var(--ink);}
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem 2rem;}
+  .cat-grid.three{grid-template-columns:repeat(3,1fr);}
+  .card{cursor:pointer;transition:opacity 0.2s;}
+  .card:hover{opacity:0.8;}
+  .card-img-wrap{width:100%;aspect-ratio:3/2;margin-bottom:10px;overflow:hidden;}
+  .card-img-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;}
+  .ph-politics{background:linear-gradient(135deg,#1e3a5f,#2d5986);}
+  .ph-economy{background:linear-gradient(135deg,#1a3a1a,#2d6b2d);}
+  .ph-sports{background:linear-gradient(135deg,#4a1515,#8b2222);}
+  .card-img-ph::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 3px,rgba(255,255,255,0.03) 3px,rgba(255,255,255,0.03) 6px);}
+  .card-img-ph span{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.35);z-index:1;}
+  .card-kicker{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;}
+  .card-kicker.blue{color:var(--accent2);}
+  .card h3{font-family:'Playfair Display',serif;font-size:1.02rem;font-weight:700;line-height:1.3;margin-bottom:5px;}
+  .card p{font-size:0.82rem;color:var(--muted);line-height:1.5;}
+  .card-meta{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.08em;color:#aaa;margin-top:6px;text-transform:uppercase;}
+
+  .opinion-band{background:var(--ink);color:var(--paper);padding:36px 0;margin:32px 0;}
+  .opinion-band .cat-title{color:var(--paper);}
+  .opinion-band .cat-more{color:rgba(255,255,255,0.4);border-color:rgba(255,255,255,0.2);}
+  .opinion-band .cat-more:hover{color:var(--paper);}
+  .opinion-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:20px;cursor:pointer;transition:background 0.2s;}
+  .opinion-card:hover{background:rgba(255,255,255,0.09);}
+  .opinion-card .author-tag{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:8px;}
+  .opinion-card .author-name{font-family:'Playfair Display',serif;font-style:italic;font-size:0.9rem;color:var(--gold);margin-bottom:10px;}
+  .opinion-card h3{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;line-height:1.35;color:var(--paper);margin-bottom:8px;}
+  .opinion-card p{font-size:0.82rem;color:rgba(255,255,255,0.5);line-height:1.55;}
+
+  .sports-featured{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;}
+  .sport-score-card{background:var(--cream);border:1px solid var(--rule);padding:16px 18px;position:relative;overflow:hidden;cursor:pointer;transition:box-shadow 0.2s;}
+  .sport-score-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.1);}
+  .sport-score-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);}
+  .sport-label{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+  .score-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .team-name{font-family:'Playfair Display',serif;font-weight:700;font-size:1rem;}
+  .team-score{font-family:'DM Mono',monospace;font-size:1.5rem;font-weight:500;}
+  .vs-sep{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);text-align:center;padding:2px 0;}
+  .match-info{font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:8px;padding-top:8px;border-top:1px solid var(--rule);}
+  .live-badge{display:inline-flex;align-items:center;gap:4px;background:var(--accent);color:#fff;font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:0.1em;padding:2px 7px;text-transform:uppercase;margin-bottom:8px;}
+  .live-dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:pulse 1.2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+  .footer{background:var(--ink);color:rgba(255,255,255,0.55);padding:36px 0 24px;margin-top:40px;}
+  .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:20px;}
+  .footer-brand{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--paper);margin-bottom:8px;}
+  .footer-desc{font-size:0.82rem;line-height:1.6;color:rgba(255,255,255,0.4);}
+  .footer-col h4{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-bottom:12px;}
+  .footer-col a{display:block;font-size:0.82rem;color:rgba(255,255,255,0.4);text-decoration:none;margin-bottom:7px;cursor:pointer;transition:color 0.2s;}
+  .footer-col a:hover{color:var(--paper);}
+  .footer-bottom{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.08em;color:rgba(255,255,255,0.25);text-transform:uppercase;}
+  .ad-banner{border:1px solid var(--rule);text-align:center;padding:18px;margin:28px 0;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;background:var(--cream);}
+</style>
+</head>
+<body>
+
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" onclick="setLang('az')">AZ</button>
+  <button class="lang-btn" onclick="setLang('ru')">RU</button>
+</div>
+
+<div class="ticker-wrap"><div class="ticker-inner" id="ticker"></div></div>
+
+<header class="masthead">
+  <div class="container">
+    <div class="masthead-meta">
+      <span id="m-est"></span>
+      <span id="m-date"></span>
+      <span id="m-edition"></span>
+    </div>
+    <div class="masthead-name">The Herald</div>
+    <div class="masthead-tagline" id="m-tagline"></div>
+  </div>
+  <nav class="nav-strip" id="nav"></nav>
+</header>
+
+<main>
+  <div class="container">
+    <div class="hero">
+      <div class="hero-main">
+        <div class="hero-img-ph">
+          <svg viewBox="0 0 100 60" fill="none"><circle cx="50" cy="30" r="20" stroke="white" stroke-width="1.5" stroke-opacity="0.4"/><line x1="10" y1="30" x2="90" y2="30" stroke="white" stroke-opacity="0.2" stroke-width="0.5"/><line x1="50" y1="5" x2="50" y2="55" stroke="white" stroke-opacity="0.2" stroke-width="0.5"/><ellipse cx="50" cy="30" rx="10" ry="20" stroke="white" stroke-width="0.8" stroke-opacity="0.3"/><ellipse cx="50" cy="30" rx="20" ry="8" stroke="white" stroke-width="0.8" stroke-opacity="0.3"/></svg>
+        </div>
+        <div class="hero-kicker" id="h-kicker"></div>
+        <h1 class="hero-headline" id="h-headline"></h1>
+        <p class="hero-deck" id="h-deck"></p>
+        <div class="byline"><span class="author">Margaret Hollowell</span><span id="h-bureau"></span><span id="h-date"></span></div>
+      </div>
+      <div class="hero-sidebar" id="sidebar"></div>
+    </div>
+
+    <div class="cat-section">
+      <hr class="section-rule"/>
+      <div class="section-label" id="lbl-politics"></div>
+      <div class="cat-header">
+        <h2 class="cat-title" id="ttl-politics"></h2>
+        <a class="cat-more" id="more-politics"></a>
+      </div>
+      <div class="cat-grid" id="grid-politics"></div>
+    </div>
+
+    <div class="ad-banner" id="ad-banner"></div>
+
+    <div class="cat-section">
+      <div class="section-label blue" id="lbl-economy"></div>
+      <div class="cat-header">
+        <h2 class="cat-title" id="ttl-economy"></h2>
+        <a class="cat-more" id="more-economy"></a>
+      </div>
+      <div class="cat-grid" id="grid-economy"></div>
+    </div>
+  </div>
+
+  <div class="opinion-band">
+    <div class="container">
+      <div class="section-label" id="lbl-opinion"></div>
+      <div class="cat-header" style="margin-bottom:18px;">
+        <h2 class="cat-title" id="ttl-opinion"></h2>
+        <a class="cat-more" id="more-opinion"></a>
+      </div>
+      <div class="cat-grid" id="grid-opinion"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="cat-section">
+      <div class="section-label" id="lbl-sports"></div>
+      <div class="cat-header">
+        <h2 class="cat-title" id="ttl-sports"></h2>
+        <a class="cat-more" id="more-sports"></a>
+      </div>
+      <div class="sports-featured" style="margin-bottom:2rem;">
+        <div class="sport-score-card">
+          <div class="live-badge"><div class="live-dot"></div><span id="live1"></span> · 74'</div>
+          <div class="sport-label">UEFA Champions League</div>
+          <div class="score-row"><span class="team-name">Real Madrid</span><span class="team-score">2</span></div>
+          <div class="vs-sep">— vs —</div>
+          <div class="score-row"><span class="team-name">Bayern München</span><span class="team-score">1</span></div>
+          <div class="match-info">Santiago Bernabéu · 80,000</div>
+        </div>
+        <div class="sport-score-card">
+          <div class="live-badge"><div class="live-dot"></div><span id="live2"></span> · Q3</div>
+          <div class="sport-label">NBA Regular Season</div>
+          <div class="score-row"><span class="team-name">Boston Celtics</span><span class="team-score">87</span></div>
+          <div class="vs-sep">— vs —</div>
+          <div class="score-row"><span class="team-name">Golden State</span><span class="team-score">82</span></div>
+          <div class="match-info">TD Garden · Boston</div>
+        </div>
+        <div class="sport-score-card">
+          <div class="sport-label">Formula 1 · Australian GP</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:10px;" id="f1-title"></div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;margin-bottom:4px;">🥇 M. Verstappen — 1:24:37</div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;margin-bottom:4px;color:var(--muted);">🥈 C. Leclerc — +4.2s</div>
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted);">🥉 L. Norris — +7.6s</div>
+          <div class="match-info">Albert Park · Melbourne</div>
+        </div>
+      </div>
+      <div class="cat-grid three" id="grid-sports"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">The Herald</div>
+        <p class="footer-desc" id="f-desc"></p>
+      </div>
+      <div class="footer-col">
+        <h4 id="f-sections"></h4>
+        <a id="f-world"></a><a id="f-politics"></a><a id="f-economy"></a><a id="f-sports"></a><a id="f-opinion"></a>
+      </div>
+      <div class="footer-col">
+        <h4 id="f-company"></h4>
+        <a id="f-about"></a><a id="f-editorial"></a><a id="f-contact"></a><a id="f-careers"></a>
+      </div>
+      <div class="footer-col">
+        <h4 id="f-subscribe"></h4>
+        <a id="f-digital"></a><a id="f-print"></a><a id="f-student"></a><a id="f-gift"></a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span id="f-copy"></span><span id="f-legal"></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const T = {
+  en:{
+    est:"Est. 1842 · Vol. CLXXXIV", edition:"Late City Edition",
+    tagline:"Independent Journalism — Since 1842",
+    h_kicker:"World Affairs",
+    h_headline:"World Leaders Reach Historic Agreement on Global Climate Financing Framework",
+    h_deck:"After three days of tense negotiations at the G7 Summit in Rome, heads of state have endorsed a sweeping $4.5 trillion framework to accelerate the transition to renewable energy in developing nations, marking the most ambitious multilateral climate deal in decades.",
+    bureau:"Rome Bureau",
+    politics:"Politics", all_politics:"All Politics →",
+    economy:"Economy", economy_mkts:"Economy & Markets", all_economy:"All Economy →",
+    opinion:"Opinion", opinion_an:"Analysis & Opinion", all_opinion:"All Opinion →",
+    sports:"Sports", all_sports:"All Sports →",
+    live:"Live", f1:"Final Result",
+    ad:"Advertisement · The Herald · Est. 1842",
+    f_desc:"Independent, rigorous, and unflinching. The Herald has covered the world's most consequential stories since 1842.",
+    f_sections:"Sections", f_company:"Company", f_about:"About Us",
+    f_editorial:"Editorial Standards", f_contact:"Contact", f_careers:"Careers",
+    f_subscribe:"Subscribe", f_digital:"Digital Access", f_print:"Print + Digital",
+    f_student:"Student Rate", f_gift:"Gift a Subscription",
+    f_copy:"© 2026 The Herald Publishing Co. All rights reserved.",
+    f_legal:"Privacy · Terms · Cookies",
+    nav:["World","Politics","Economy","Business","Science","Sports","Culture","Opinion"],
+    ticker:["G7 Summit concludes with landmark climate accord","Markets rally as Fed signals pause on rate hikes","Ceasefire negotiations resume in Geneva","World Cup qualifier: Brazil advances to final round","OPEC+ to maintain production levels through Q3","Tech giant faces antitrust probe in three jurisdictions","Drought crisis declared in southern Europe"],
+    sidebar:[
+      {k:"Politics",h:"Senate Deadlock Threatens Infrastructure Bill as Deadline Looms",p:"Bipartisan talks collapse over spending caps; emergency session called for Tuesday."},
+      {k:"Economy",h:"Federal Reserve Holds Rates Steady, Markets Surge to Record Highs",p:"S&P 500 closes at all-time peak following dovish signals from the central bank."},
+      {k:"Middle East",h:"UN-Brokered Ceasefire Enters Second Week Amid Fragile Calm",p:"International monitors report sustained compliance; humanitarian corridors now open."},
+      {k:"Technology",h:"EU Imposes Record €3.2 Billion Fine on Silicon Valley Giant",p:"Ruling sets precedent for AI regulation across the bloc; shares fall sharply."}
+    ],
+    pol:[
+      {k:"Election Watch",h:"Primary Results Upend Establishment as Outsider Candidates Sweep Key States",p:"A wave of anti-incumbent sentiment reshapes the electoral map heading into the general.",m:"Sarah Okonkwo · 5 min",c:"ph-politics"},
+      {k:"Foreign Policy",h:"NATO Alliance Approves Expanded Eastern Flank Deployment Through 2028",p:"Defense ministers reach consensus despite Hungary's initial objections to the motion.",m:"James Kirchfeld · 4 min",c:"ph-politics"},
+      {k:"Capitol Hill",h:"House Passes Sweeping Immigration Reform in Narrow Party-Line Vote",p:"Legislation now heads to a deeply divided Senate where its fate remains uncertain.",m:"Priya Mehta · 6 min",c:"ph-politics"},
+      {k:"White House",h:"President Signs Executive Order Expanding Federal Worker Protections",p:"Order covers 2.3 million federal employees and takes effect next quarter.",m:"Aaron Whitfield · 3 min",c:"ph-politics"}
+    ],
+    eco:[
+      {k:"Markets",h:"Dow Jones Surpasses 50,000 for First Time as Tech Sector Leads Rally",p:"Analysts caution the milestone may reflect speculative sentiment more than fundamentals.",m:"Lin Yue · 4 min",c:"ph-economy",b:true},
+      {k:"Trade",h:"US-China Trade Talks Stall Over Semiconductor Export Controls Dispute",p:"Both sides accused each other of bad faith as the Geneva negotiations adjourned.",m:"Elena Voronova · 7 min",c:"ph-economy",b:true},
+      {k:"Inflation",h:"Eurozone Consumer Prices Rise 2.1%, Narrowly Missing ECB Target",p:"Energy costs drove most of the increase; core inflation remains stubbornly elevated.",m:"Franz Kemper · 5 min",c:"ph-economy",b:true},
+      {k:"Labour",h:"Global Unemployment Falls to 4.2%, Lowest Since Pre-Pandemic Era",p:"ILO report credits infrastructure spending and green economy job creation programs.",m:"Amara Diallo · 3 min",c:"ph-economy",b:true}
+    ],
+    opi:[
+      {t:"Column",a:"By David Harrington",h:"The Climate Deal Is Historic. Whether It Holds Is Another Matter.",p:"Ambitious targets are meaningless without enforcement. Here's what must happen next."},
+      {t:"Editorial Board",a:"The Herald Editorial Board",h:"Central Banks Have Run Out of Room. Now Comes the Hard Part.",p:"With rates on hold and inflation still above target, the era of easy monetary policy is over."},
+      {t:"Guest Essay",a:"Prof. Aisha Kamara",h:"Democracy Is Not in Decline. It Is Being Reinvented.",p:"The rise of outsider candidates reflects voters' demands for renewal, not failure."},
+      {t:"Dispatch",a:"Nikolai Ostrovsky",h:"From the Front Lines: What the Ceasefire Looks Like on the Ground",p:"A week with UN monitors reveals the fragile human reality behind the diplomatic language."}
+    ],
+    spo:[
+      {k:"Football",h:"Brazil Secures World Cup Qualification With Commanding 3–0 Victory Over Argentina",p:"A dominant display in Buenos Aires as Vinicius nets a brace to silence the crowd.",m:"Carlos Rodrigues · 5 min",c:"ph-sports"},
+      {k:"Tennis",h:"Alcaraz Defeats Djokovic in Five Sets to Win Indian Wells Masters Title",p:"A five-hour epic ends in triumph for the young Spaniard in what many call match of the year.",m:"Emily Strand · 4 min",c:"ph-sports"},
+      {k:"Olympics",h:"LA 2028 Organisers Unveil Ambitious Sustainability Plan for Summer Games",p:"Carbon-neutral venues, public transport incentives and a zero-waste program headline the initiative.",m:"Tom Fairweather · 3 min",c:"ph-sports"}
+    ]
+  },
+  az:{
+    est:"Təsis. 1842 · Cild CLXXXIV", edition:"Axşam Nəşri",
+    tagline:"Müstəqil Jurnalistika — 1842-ci ildən",
+    h_kicker:"Dünya Hadisələri",
+    h_headline:"Dünya Liderləri Qlobal İqlim Maliyyəsi Çərçivəsində Tarixi Razılaşmaya Nail Oldular",
+    h_deck:"Romada keçirilən G7 Sammitindəki üç günlük gərgin danışıqlardan sonra dövlət başçıları inkişaf etməkdə olan ölkələrdə yenilənə bilən enerji keçidini sürətləndirmək üçün 4,5 trilyon dollarlıq geniş çərçivəni qəbul etdi.",
+    bureau:"Roma Bürosu",
+    politics:"Siyasət", all_politics:"Bütün Siyasət →",
+    economy:"İqtisadiyyat", economy_mkts:"İqtisadiyyat və Bazarlar", all_economy:"Bütün İqtisadiyyat →",
+    opinion:"Rəy", opinion_an:"Təhlil və Rəy", all_opinion:"Bütün Rəylər →",
+    sports:"İdman", all_sports:"Bütün İdman →",
+    live:"Canlı", f1:"Yekun Nəticə",
+    ad:"Reklam · The Herald · Təsis. 1842",
+    f_desc:"Müstəqil, ciddi və qərəzsiz. The Herald, 1842-ci ildən bəri dünyanın ən mühüm hadisələrini işıqlandırır.",
+    f_sections:"Bölmələr", f_company:"Şirkət", f_about:"Haqqımızda",
+    f_editorial:"Redaksiya Standartları", f_contact:"Əlaqə", f_careers:"Karyera",
+    f_subscribe:"Abunə Ol", f_digital:"Rəqəmsal Giriş", f_print:"Çap + Rəqəmsal",
+    f_student:"Tələbə Tarifi", f_gift:"Abunə Hədiyyəsi",
+    f_copy:"© 2026 The Herald Nəşriyyat Şirkəti. Bütün hüquqlar qorunur.",
+    f_legal:"Məxfilik · Şərtlər · Kukilər",
+    nav:["Dünya","Siyasət","İqtisadiyyat","Biznes","Elm","İdman","Mədəniyyət","Rəy"],
+    ticker:["G7 Sammiti əlamətdar iqlim sazişi ilə başa çatdı","Fed faiz artımına fasilə verəcəyi siqnalını verdikdən sonra bazarlar yüksəldi","Atəşkəs danışıqları Cenevrədə yenidən başlandı","Dünya Kuboku seçməsi: Braziliya son tura çıxdı","OPEC+ cari istehsal səviyyələrini III rübə qədər saxlayacaq","Texnologiya nəhəngi üç yurisdiksiyada antiinhisar araşdırması ilə üzləşdi","Cənubi Avropada quraqlıq böhranı elan edildi"],
+    sidebar:[
+      {k:"Siyasət",h:"Son tarixə yaxınlaşdıqca infrastruktur qanun layihəsi təhlükə altındadır",p:"İki partiya danışıqları xərc limitləri üzərində çöküb; müvəqqəti sessiya çağırıldı."},
+      {k:"İqtisadiyyat",h:"Federal Ehtiyat faizləri sabit saxladı, bazarlar rekord səviyyəyə çatdı",p:"S&P 500 mərkəzi bankın yumşaq siqnallarından sonra tarixi zirvəyə çatdı."},
+      {k:"Yaxın Şərq",h:"BMT-nin arabuluçuluğu ilə bağlanan atəşkəs ikinci həftəyə girdi",p:"Beynəlxalq müşahidəçilər davamlı riayəti bildirir; humanitar dəhlizlər açıldı."},
+      {k:"Texnologiya",h:"AB Silikon Vadisinin nəhənginə rekord 3,2 milyard avro cərimə kəsdi",p:"Qərar blok üzrə süni intellekt tənzimlənməsi üçün presedent yaradır."}
+    ],
+    pol:[
+      {k:"Seçki",h:"Qeyri-standart namizədlər əsas ştatları süpürdükdə ilkin nəticələr hakimiyyəti alt-üst etdi",p:"İnkambentlərə qarşı dalğa, ümumi seçkiyə hazırlıq zamanı seçki xəritəsini yenidən formalaşdırır.",m:"Sarah Okonkwo · 5 dəq",c:"ph-politics"},
+      {k:"Xarici Siyasət",h:"NATO 2028-ə qədər Şərq Qanadının genişləndirilmiş yerləşdirilməsini təsdiqlədi",p:"Müdafiə nazirləri Macarıstanın ilkin etirazlarına baxmayaraq razılığa gəldilər.",m:"James Kirchfeld · 4 dəq",c:"ph-politics"},
+      {k:"Parlament",h:"Nümayəndələr Palatası Miqrasiya İslahatını Dar Səs Fərqiylə Qəbul Etdi",p:"Qanunvericilik indi taleyin qeyri-müəyyən olduğu dərin bölünmüş Senatda müzakirə olunur.",m:"Priya Mehta · 6 dəq",c:"ph-politics"},
+      {k:"Prezident Administratsiyası",h:"Prezident Federal İşçilərin Müdafiəsini Genişləndirən İcra Sərəncamını İmzaladı",p:"Sərəncam 2,3 milyon federal işçini əhatə edir və növbəti rübdən qüvvəyə minir.",m:"Aaron Whitfield · 3 dəq",c:"ph-politics"}
+    ],
+    eco:[
+      {k:"Bazarlar",h:"Dow Jones İlk Dəfə 50.000-i Keçdi, Texnologiya Sektoru Ralliyə Liderlik Etdi",p:"Analitiklər bu mərhələnin fundamental göstəricilərdən çox spekulyativ əhval-ruhiyyəni əks etdirə biləcəyi barədə xəbərdarlıq edir.",m:"Lin Yue · 4 dəq",c:"ph-economy",b:true},
+      {k:"Ticarət",h:"ABŞ-Çin Ticarət Danışıqları Yarıkeçirici İxrac Nəzarəti Mübahisəsi üzərində Dayandı",p:"Hər iki tərəf Cenevrə danışıqları sona çatarkən bir-birini bədniyyətli olmaqda ittiham etdi.",m:"Elena Voronova · 7 dəq",c:"ph-economy",b:true},
+      {k:"İnflyasiya",h:"Avrozona İstehlakçı Qiymətləri ECB Hədəfini Daraldaraq 2,1% Artdı",p:"Enerji xərcləri artımın çox hissəsini əhatə etdi; əsas inflyasiya hələ də yüksək qalır.",m:"Franz Kemper · 5 dəq",c:"ph-economy",b:true},
+      {k:"Əmək",h:"Qlobal İşsizlik Pandemiyadan Əvvəlki Ən Aşağı Hədd olan 4,2%-ə Düşdü",p:"BƏT hesabatı infrastruktur xərcləri və yaşıl iqtisadiyyat iş yaratma proqramlarına istinad edir.",m:"Amara Diallo · 3 dəq",c:"ph-economy",b:true}
+    ],
+    opi:[
+      {t:"Köşə",a:"David Harrington",h:"İqlim Sazişi Tarixidir. Onu Saxlamaq Başqa Məsələdir.",p:"İddia edilən hədəflər icra mexanizmi olmadan mənasızdır. Bundan sonra nə baş verməlidir."},
+      {t:"Redaksiya Heyəti",a:"The Herald Redaksiya Heyəti",h:"Mərkəzi Banklar İmkandan Çıxdı. İndi Çətin Hissə Gəlir.",p:"Faizlər sabit, inflyasiya hədəfin üstündəykən asān pul siyasəti erasının sonu gəldi."},
+      {t:"Qonaq Məqalə",a:"Prof. Aisha Kamara",h:"Demokratiya Tənəzzüldə Deyil. Yenidən İxtira Edilir.",p:"Qeyri-standart namizədlərin yüksəlişi demokratiyanın uğursuzluğunu deyil, yenilənmə tələbini əks etdirir."},
+      {t:"Reportaj",a:"Nikolai Ostrovsky",h:"Cəbhə Xəttindən: Atəşkəs Yerə Necə Görünür",p:"BMT müşahidəçiləri ilə keçirilən bir həftə diplomatik dilin arxasındakı kövrək insan reallığını ortaya qoyur."}
+    ],
+    spo:[
+      {k:"Futbol",h:"Braziliya Argentinaya Qalib Gələrək Dünya Kubokuna Vəsiqə Qazandı",p:"Buenos-Ayres'dəki dominant oyunda Vinicius iki qol vurdu.",m:"Carlos Rodrigues · 5 dəq",c:"ph-sports"},
+      {k:"Tennis",h:"Alkaraz Cokovic'i Beş Setdə Məğlub Edərək Indian Wells Masters Titulunu Qazandı",p:"Beş saatlıq epos gənc İspanyol üçün qələbəylə başa çatdı.",m:"Emily Strand · 4 dəq",c:"ph-sports"},
+      {k:"Olimpiya Oyunları",h:"LA 2028 Təşkilatçıları Yay Oyunları üçün Iddialı Davamlılıq Planını Açıqladı",p:"Karbon-neytral yerləşmə məntəqələri və sıfır-tullantı proqramı əsas təşəbbüslər arasındadır.",m:"Tom Fairweather · 3 dəq",c:"ph-sports"}
+    ]
+  },
+  ru:{
+    est:"Осн. 1842 · Том CLXXXIV", edition:"Вечернее издание",
+    tagline:"Независимая журналистика — с 1842 года",
+    h_kicker:"Мировые события",
+    h_headline:"Мировые лидеры достигли исторического соглашения по глобальному финансированию климата",
+    h_deck:"По итогам трёхдневных напряжённых переговоров на саммите G7 в Риме главы государств одобрили масштабную рамочную программу стоимостью 4,5 трлн долларов для ускорения перехода на возобновляемую энергию в развивающихся странах.",
+    bureau:"Римское бюро",
+    politics:"Политика", all_politics:"Вся политика →",
+    economy:"Экономика", economy_mkts:"Экономика и рынки", all_economy:"Вся экономика →",
+    opinion:"Мнения", opinion_an:"Аналитика и мнения", all_opinion:"Все мнения →",
+    sports:"Спорт", all_sports:"Весь спорт →",
+    live:"Прямой эфир", f1:"Итоговый результат",
+    ad:"Реклама · The Herald · Осн. 1842",
+    f_desc:"Независимые, строгие и бескомпромиссные. The Herald освещает важнейшие мировые события с 1842 года.",
+    f_sections:"Разделы", f_company:"Компания", f_about:"О нас",
+    f_editorial:"Стандарты редакции", f_contact:"Контакты", f_careers:"Карьера",
+    f_subscribe:"Подписка", f_digital:"Цифровой доступ", f_print:"Печать + Цифровой",
+    f_student:"Студенческий тариф", f_gift:"Подарочная подписка",
+    f_copy:"© 2026 The Herald Publishing Co. Все права защищены.",
+    f_legal:"Конфиденциальность · Условия · Cookies",
+    nav:["Мир","Политика","Экономика","Бизнес","Наука","Спорт","Культура","Мнения"],
+    ticker:["Саммит G7 завершился историческим климатическим соглашением","Рынки выросли после сигнала ФРС о паузе в повышении ставок","Переговоры о прекращении огня возобновились в Женеве","Отборочные ЧМ: Бразилия вышла в финальный раунд","ОПЕК+ сохранит уровень добычи до III квартала","Техгигант столкнулся с антимонопольным расследованием в трёх юрисдикциях","В южной Европе объявлен режим засухи"],
+    sidebar:[
+      {k:"Политика",h:"Тупик в Сенате ставит под угрозу закон об инфраструктуре",p:"Двухпартийные переговоры провалились из-за лимитов расходов; созвана экстренная сессия."},
+      {k:"Экономика",h:"ФРС сохранила ставки, рынки достигли рекордных максимумов",p:"S&P 500 закрылся на историческом пике после голубиных сигналов центрального банка."},
+      {k:"Ближний Восток",h:"Перемирие при посредничестве ООН вступило во вторую неделю",p:"Международные наблюдатели сообщают о соблюдении режима; гуманитарные коридоры открыты."},
+      {k:"Технологии",h:"ЕС наложил рекордный штраф в €3,2 млрд на гиганта Кремниевой долины",p:"Решение создаёт прецедент для регулирования ИИ в блоке; акции резко упали."}
+    ],
+    pol:[
+      {k:"Выборы",h:"Результаты праймериз перевернули политический истеблишмент",p:"Волна антиинкумбентских настроений меняет предвыборную карту накануне основных выборов.",m:"Sarah Okonkwo · 5 мин",c:"ph-politics"},
+      {k:"Внешняя политика",h:"НАТО одобрило расширенное развёртывание на Восточном фланге до 2028 года",p:"Министры обороны достигли консенсуса, несмотря на возражения Венгрии.",m:"James Kirchfeld · 4 мин",c:"ph-politics"},
+      {k:"Конгресс",h:"Палата представителей приняла масштабную реформу иммиграции",p:"Законопроект направлен в глубоко разделённый Сенат, где его судьба неопределённа.",m:"Priya Mehta · 6 мин",c:"ph-politics"},
+      {k:"Белый дом",h:"Президент подписал указ о расширении защиты федеральных работников",p:"Указ охватывает 2,3 млн федеральных служащих и вступает в силу в следующем квартале.",m:"Aaron Whitfield · 3 мин",c:"ph-politics"}
+    ],
+    eco:[
+      {k:"Рынки",h:"Dow Jones впервые превысил 50 000 на фоне технологического ралли",p:"Аналитики предупреждают, что достигнутая отметка может отражать спекулятивный настрой.",m:"Lin Yue · 4 мин",c:"ph-economy",b:true},
+      {k:"Торговля",h:"Торговые переговоры США и Китая зашли в тупик из-за контроля над чипами",p:"Обе стороны обвинили друг друга в недобросовестности по итогам женевских переговоров.",m:"Elena Voronova · 7 мин",c:"ph-economy",b:true},
+      {k:"Инфляция",h:"Потребительские цены в еврозоне выросли на 2,1%, не дотянув до цели ЕЦБ",p:"Основной вклад внесли энергоносители; базовая инфляция остаётся устойчиво высокой.",m:"Franz Kemper · 5 мин",c:"ph-economy",b:true},
+      {k:"Труд",h:"Глобальная безработица упала до 4,2% — минимума со времён пандемии",p:"Доклад МОТ связывает это с расходами на инфраструктуру и зелёной экономикой.",m:"Amara Diallo · 3 мин",c:"ph-economy",b:true}
+    ],
+    opi:[
+      {t:"Колонка",a:"Дэвид Харрингтон",h:"Климатическое соглашение историческое. Выживет ли оно — другой вопрос.",p:"Амбициозные цели бессмысленны без механизма исполнения. Вот что должно произойти дальше."},
+      {t:"Редакционная статья",a:"Редакция The Herald",h:"Центральные банки исчерпали возможности. Теперь наступает трудная часть.",p:"Когда ставки заморожены, а инфляция выше целевого уровня, эпоха лёгкой политики окончена."},
+      {t:"Авторская колонка",a:"Проф. Айша Камара",h:"Демократия не в упадке. Она переизобретается.",p:"Рост аутсайдеров отражает не провал демократии, а требование её обновления."},
+      {t:"Репортаж",a:"Николай Островский",h:"С передовой: как выглядит перемирие на земле",p:"Неделя с наблюдателями ООН открывает хрупкую реальность за дипломатическими фразами."}
+    ],
+    spo:[
+      {k:"Футбол",h:"Бразилия вышла на ЧМ, разгромив Аргентину 3:0",p:"Убедительный матч в Буэнос-Айресе: Виниcius оформил дубль.",m:"Carlos Rodrigues · 5 мин",c:"ph-sports"},
+      {k:"Теннис",h:"Алькарас обыграл Джоковича в пяти сетах и выиграл Masters в Индиан-Уэллсе",p:"Пятичасовой эпический матч завершился победой молодого испанца.",m:"Emily Strand · 4 мин",c:"ph-sports"},
+      {k:"Олимпиада",h:"Организаторы LA 2028 представили план устойчивого развития Игр",p:"Углеродно-нейтральные арены и программа нулевых отходов — ключевые инициативы.",m:"Tom Fairweather · 3 мин",c:"ph-sports"}
+    ]
+  }
+};
+
+function setLang(lang){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.trim().toLowerCase()===lang));
+
+  // Simple text
+  const s = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+  s('m-est',t.est); s('m-edition',t.edition); s('m-tagline',t.tagline);
+  s('h-kicker',t.h_kicker); s('h-headline',t.h_headline); s('h-deck',t.h_deck);
+  s('h-bureau',t.bureau);
+  s('lbl-politics',t.politics); s('ttl-politics',t.politics); s('more-politics',t.all_politics);
+  s('lbl-economy',t.economy); s('ttl-economy',t.economy_mkts); s('more-economy',t.all_economy);
+  s('lbl-opinion',t.opinion); s('ttl-opinion',t.opinion_an); s('more-opinion',t.all_opinion);
+  s('lbl-sports',t.sports); s('ttl-sports',t.sports); s('more-sports',t.all_sports);
+  s('live1',t.live); s('live2',t.live); s('f1-title',t.f1);
+  s('ad-banner',t.ad);
+  s('f-desc',t.f_desc); s('f-sections',t.f_sections); s('f-company',t.f_company);
+  s('f-about',t.f_about); s('f-editorial',t.f_editorial); s('f-contact',t.f_contact); s('f-careers',t.f_careers);
+  s('f-subscribe',t.f_subscribe); s('f-digital',t.f_digital); s('f-print',t.f_print);
+  s('f-student',t.f_student); s('f-gift',t.f_gift);
+  s('f-copy',t.f_copy); s('f-legal',t.f_legal);
+  s('f-world',t.nav[0]); s('f-politics',t.nav[1]); s('f-economy',t.nav[2]);
+  s('f-sports',t.nav[5]); s('f-opinion',t.nav[7]);
+
+  // Date
+  const loc = {en:'en-US',az:'az-AZ',ru:'ru-RU'}[lang];
+  const now = new Date();
+  s('m-date', now.toLocaleDateString(loc,{weekday:'long',year:'numeric',month:'long',day:'numeric'}));
+  s('h-date', now.toLocaleDateString(loc,{day:'numeric',month:'long',year:'numeric'}));
+
+  // Ticker
+  const items = [...t.ticker,...t.ticker].map(x=>`<span>${x}</span>`).join('');
+  document.getElementById('ticker').innerHTML = items;
+
+  // Nav
+  const nav = document.getElementById('nav');
+  nav.innerHTML = t.nav.map((n,i)=>`<a${i===0?' class="active"':''}>${n}</a>`).join('');
+  nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',function(){nav.querySelectorAll('a').forEach(x=>x.classList.remove('active'));this.classList.add('active');}));
+
+  // Sidebar
+  document.getElementById('sidebar').innerHTML = t.sidebar.map((s,i)=>`
+    <div class="sidebar-story">
+      <div class="num">0${i+2}</div>
+      <div class="kicker">${s.k}</div>
+      <h3>${s.h}</h3>
+      <p>${s.p}</p>
+    </div>`).join('');
+
+  // Cards
+  const card = c=>`<div class="card"><div class="card-img-wrap"><div class="card-img-ph ${c.c}"><span>${c.k}</span></div></div><div class="card-kicker${c.b?' blue':''}">${c.k}</div><h3>${c.h}</h3><p>${c.p}</p><div class="card-meta">${c.m}</div></div>`;
+  const ocard = c=>`<div class="opinion-card"><div class="author-tag">${c.t}</div><div class="author-name">${c.a}</div><h3>${c.h}</h3><p>${c.p}</p></div>`;
+  document.getElementById('grid-politics').innerHTML = t.pol.map(card).join('');
+  document.getElementById('grid-economy').innerHTML = t.eco.map(card).join('');
+  document.getElementById('grid-opinion').innerHTML = t.opi.map(ocard).join('');
+  document.getElementById('grid-sports').innerHTML = t.spo.map(card).join('');
+}
+
+setLang('en');
+</script>
+</body>
+</html>
